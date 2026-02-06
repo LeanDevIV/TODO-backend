@@ -3,7 +3,11 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import cors from "cors";
 import router from "./src/routes/index.js";
+import connectDB from "./src/config/db.js";
+
 dotenv.config();
+
+connectDB();
 
 const app = express();
 
