@@ -1,0 +1,33 @@
+services:
+  api:
+    build: .
+    container_name: api-todo-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - .:/app           ## MONITOREA CAMBIOS EN EL CÓDIGO
+      - /app/node_modules ## IGNORA DEPENDENCIAS
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    command: npm run dev ##SOLO PARA DESARROLLO // PISA DOCKERFILE
+  mongodb:
+    image: mongo:latest
+    container_name: mongo-todo-app
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db ## PERSISTENCIA DE DATOS
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo-data:
